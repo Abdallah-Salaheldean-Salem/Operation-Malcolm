@@ -1023,8 +1023,8 @@ export default function App() {
         description: taskData.description || "",
         status: taskData.status || activeProject.columns[0]?.id || "col-todo",
         priority: taskData.priority || "medium",
-        startDate: taskData.startDate || new Date().toISOString().split("T")[0],
-        dueDate: taskData.dueDate || new Date().toISOString().split("T")[0],
+        startDate: taskData.startDate || localToday(),
+        dueDate: taskData.dueDate || localToday(),
         assignee: taskData.assignee || "Unassigned",
         tags: taskData.tags || [],
         estimatedHours: Number(taskData.estimatedHours) || 0,
@@ -1032,7 +1032,7 @@ export default function App() {
         subtasks: taskData.subtasks || [],
         checklist: taskData.checklist || [],
         comments: taskData.comments || [],
-        createdAt: new Date().toISOString().split("T")[0],
+        createdAt: localToday(),
       };
       updatedTasks = [...activeProject.tasks, newTask];
     }
@@ -1064,24 +1064,17 @@ export default function App() {
     });
   };
 
+  // "Reload from the database": clears only THIS device's cached copy and reloads,
+  // so the app starts again from the shared database. It never deletes or
+  // overwrites anything remotely (it used to wipe every space for everyone).
   const handleResetWorkspace = () => {
-    localStorage.removeItem("clickup_projects_v5");
-    localStorage.removeItem("clickup_active_project_id_v5");
-    localStorage.removeItem("clickup_active_view");
-    localStorage.removeItem("clickup_daily_logs");
-    // Shared workspace: remove non-baseline projects remotely; the save
-    // effect then republishes the baseline data for everyone.
-    projects
-      .filter((p) => !INITIAL_PROJECTS.some((init) => init.id === p.id))
-      .forEach((p) => {
-        lastSyncedRef.current.delete(p.id);
-        deleteProjectRemote(p.id);
-      });
-    setProjects(INITIAL_PROJECTS);
-    setActiveProjectId(INITIAL_PROJECTS[0].id);
-    setActiveView("activity");
-    setUndoStack([]);
-    setRedoStack([]);
+    try {
+      localStorage.removeItem("clickup_projects_v5");
+      localStorage.removeItem("clickup_daily_logs");
+    } catch {
+      /* storage blocked: the reload still fetches fresh data */
+    }
+    window.location.reload();
   };
 
   // Dynamic Metrics Computation
@@ -1430,7 +1423,7 @@ export default function App() {
                   <span>{activeProject?.name}</span>
                 </h1>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
-                  Comprehensive project studio incorporating agile boards, roadmaps, maps, workloads, daily logs and employee views.
+                  {activeProject.description?.trim() || "Boards, schedules, daily logs and reports for this space."}
                 </p>
               </div>
             </div>
@@ -1454,7 +1447,7 @@ export default function App() {
             <div className="bg-white dark:bg-[#14171C] border border-slate-200 dark:border-[#1E222B] rounded-xl p-4 flex items-center justify-between shadow-sm">
               <div className="space-y-1">
                 <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest block">
-                  Sprint Velocity
+                  Total Tasks
                 </span>
                 <span className="text-sm font-black text-slate-900 dark:text-white block">
                   {totalTasksCount} Tasks
@@ -1910,7 +1903,7 @@ export default function App() {
           defaultColumnId={defaultColumnId}
           defaultDates={defaultDates}
           projectTags={activeProject.tags}
-          projectMembers={["Unassigned", ...(activeProject.members?.map(m => m.name).filter(n => n !== "Unassigned") || ["Abdallah", "Sallam", "Alice", "Bob", "Charlie", "Diana"])]}
+          projectMembers={["Unassigned", ...Array.from(new Set([...(activeProject.members || []).map((m) => m.name), ...activeProject.tasks.map((t) => t.assignee)].filter((n): n is string => !!n && n !== "Unassigned")))]}
           allTasks={activeProject.tasks}
           projectModules={activeProject.modules || []}
           checklistTemplates={checklistTemplates[activeProjectId] || []}

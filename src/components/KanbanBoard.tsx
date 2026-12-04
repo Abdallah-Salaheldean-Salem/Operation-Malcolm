@@ -127,20 +127,16 @@ export default function KanbanBoard({
   const allUniqueAssignees = Array.from(
     new Set([
       "Unassigned",
-      ...(project.members?.map((m) => m.name) || ["Abdallah", "Sallam", "Alice", "Bob", "Charlie", "Diana"]),
+      ...(project.members || []).map((m) => m.name),
       ...project.tasks.map((t) => t.assignee).filter(Boolean),
     ])
   );
   
-  const sortedAssignees = [...allUniqueAssignees].sort((a, b) => {
-    if (a === "Unassigned") return 1;
-    if (b === "Unassigned") return -1;
-    if (a === "Abdallah") return -1;
-    if (b === "Abdallah") return 1;
-    if (a === "Sallam") return -1;
-    if (b === "Sallam") return 1;
-    return a.localeCompare(b);
-  });
+  // People by how many tasks they hold, Unassigned last.
+  const taskCountOf = (name: string) => project.tasks.filter((t) => (t.assignee || "Unassigned") === name).length;
+  const sortedAssignees = [...allUniqueAssignees].sort(
+    (a, b) => Number(a === "Unassigned") - Number(b === "Unassigned") || taskCountOf(b) - taskCountOf(a) || a.localeCompare(b)
+  );
 
   const getRowTasks = (assignee: string) => {
     return filteredTasks.filter((t) => (t.assignee || "Unassigned") === assignee);
@@ -584,7 +580,7 @@ export default function KanbanBoard({
                     const total = rowTasks.length;
 
                     // If filters are active, and this assignee has 0 total tasks, let's keep project members visible, otherwise hide empty ones
-                    const isMember = project.members?.some((m) => m.name === assignee) || ["Abdallah", "Sallam", "Unassigned"].includes(assignee);
+                    const isMember = assignee === "Unassigned" || !!project.members?.some((m) => m.name === assignee);
                     if (total === 0 && !isMember) {
                       return null;
                     }

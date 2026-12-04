@@ -22,41 +22,8 @@ interface ActivityViewProps {
 }
 
 
-const INITIAL_LOGS: DailyLog[] = [
-  {
-    id: "log-1",
-    date: "2026-06-19",
-    taskId: "TASK-003",
-    taskTitle: "Innovation Hub Visualizer Kit",
-    description: "Logged from Daily Logs board",
-    status: "Completed",
-    time: "09:00 AM",
-    assignee: "Abdallah",
-    hours: 5
-  },
-  {
-    id: "log-2",
-    date: "2026-06-19",
-    taskId: "TASK-011",
-    taskTitle: "Masters",
-    description: "Recalibrated core sensor systems",
-    status: "Completed",
-    time: "09:00 AM",
-    assignee: "Sallam",
-    hours: 0
-  },
-  {
-    id: "log-3",
-    date: "2026-06-19",
-    taskId: "TASK-029",
-    taskTitle: "Claude Code Vercel Visualizer Web-Kit",
-    description: "Scaffolded target client assets",
-    status: "Not Started",
-    time: "09:00 AM",
-    assignee: "Abdallah",
-    hours: 0
-  }
-];
+// A space with no logs yet starts empty (it used to get demo entries).
+const INITIAL_LOGS: DailyLog[] = [];
 
 export default function ActivityView({ project, onUpdateProject, checklistTemplates = [], onOpenTask, myTimers = {}, onToggleTimer }: ActivityViewProps) {
   // Persistence for daily logs
@@ -570,7 +537,7 @@ export default function ActivityView({ project, onUpdateProject, checklistTempla
           <div>
             <h3 className="text-sm font-bold text-slate-800 dark:text-white tracking-wide">Task Logger</h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Record daily team updates for Abdallah and Sallam with precise scheduling time.
+              Record what the team did each day, with hours and time.
               {voiceSupported && " Tap a mic icon to dictate by voice."}
             </p>
           </div>

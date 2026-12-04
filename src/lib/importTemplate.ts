@@ -16,7 +16,7 @@ const addDays = (iso: string, n: number) => {
 
 // A small, valid import file using this space's real column ids.
 export function buildTemplateExample(project: Project) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
   const cols = project.columns;
   const first = cols[0]?.id || "col-todo";
   const second = cols[1]?.id || first;
@@ -87,7 +87,7 @@ export function buildTemplateExample(project: Project) {
 }
 
 export function buildImportGuide(project: Project, appName: string): string {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
   const cols = project.columns;
   const members = (project.members || []).map((m) => m.name).filter(Boolean);
   const tags = project.tags || [];

@@ -1,5 +1,9 @@
 import { Task, BoardColumn, RecurrenceFrequency } from "../types";
 
+// YYYY-MM-DD in local time (toISOString() is UTC and lands a day early east of GMT).
+const localISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 // Advance an ISO date (YYYY-MM-DD) by `interval` periods of `frequency`.
 export function advanceDate(date: string, frequency: RecurrenceFrequency, interval: number): string {
   if (!date) return date;
@@ -9,7 +13,7 @@ export function advanceDate(date: string, frequency: RecurrenceFrequency, interv
   if (frequency === "daily") d.setDate(d.getDate() + n);
   else if (frequency === "weekly") d.setDate(d.getDate() + n * 7);
   else if (frequency === "monthly") d.setMonth(d.getMonth() + n);
-  return d.toISOString().split("T")[0];
+  return localISO(d);
 }
 
 // A column counts as "completion" when its title reads like a done state.
@@ -50,7 +54,7 @@ export function spawnNextOccurrence(task: Task, columns: BoardColumn[]): Task | 
     dueDate: adv(task.dueDate),
     deadline: task.deadline ? adv(task.deadline) : task.deadline,
     constraintDate: task.constraintDate ? adv(task.constraintDate) : task.constraintDate,
-    createdAt: new Date().toISOString().split("T")[0],
+    createdAt: localISO(new Date()),
   };
 }
 

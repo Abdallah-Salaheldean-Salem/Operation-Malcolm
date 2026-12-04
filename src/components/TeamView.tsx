@@ -119,16 +119,12 @@ export default function TeamView({ project, onUpdateProject }: TeamViewProps) {
     };
   }).filter(member => member.taskCount > 0 || member.assignee === "Unassigned" || members.some(m => m.name === member.assignee));
 
-  // Sort workload so Unassigned, Abdallah, Sallam are at top
-  workloadData.sort((a, b) => {
-    const order = ["Unassigned", "Abdallah", "Sallam"];
-    const idxA = order.indexOf(a.assignee);
-    const idxB = order.indexOf(b.assignee);
-    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-    if (idxA !== -1) return -1;
-    if (idxB !== -1) return 1;
-    return b.taskCount - a.taskCount;
-  });
+  // Unassigned pool first, then people by how many tasks they hold.
+  workloadData.sort((a, b) =>
+    Number(b.assignee === "Unassigned") - Number(a.assignee === "Unassigned") ||
+    b.taskCount - a.taskCount ||
+    a.assignee.localeCompare(b.assignee)
+  );
 
   const grandTotalTasks = project.tasks.length;
 
@@ -142,7 +138,7 @@ export default function TeamView({ project, onUpdateProject }: TeamViewProps) {
         email: match.email || `${name.toLowerCase()}@workspace.io`,
         avatar: match.avatar || name[0] || "U",
         bg: match.bg || "bg-indigo-600",
-        teamName: teamMatch ? teamMatch.name : "Unassigned"
+        teamName: teamMatch ? teamMatch.name : "No team"
       };
     }
     if (name === "Unassigned") {
@@ -259,7 +255,7 @@ export default function TeamView({ project, onUpdateProject }: TeamViewProps) {
           </div>
           
           <div className="flex items-center text-[10px] text-slate-500 font-medium italic">
-            <span>💡 Add team members on the bottom sheet and assign them to custom departments to align work capacities!</span>
+            <span>💡 Use Add Team Member to add people, then Create Team to group them.</span>
           </div>
         </div>
 

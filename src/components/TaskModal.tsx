@@ -300,7 +300,7 @@ export default function TaskModal({
       id: `com-${Date.now()}`,
       author: currentUser || "Guest",
       text: newCommentText.trim(),
-      date: new Date().toISOString().split("T")[0],
+      date: localToday(),
     };
     setComments([...comments, newCom]);
     setNewCommentText("");

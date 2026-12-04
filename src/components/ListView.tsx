@@ -129,7 +129,7 @@ export default function ListView({
       const XLSX = await import("xlsx");
       const colTitle = (id: string) => project.columns.find((c) => c.id === id)?.title || id;
       const safeName = ((project.name || "tasks").replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40)) || "tasks";
-      const today = new Date().toISOString().split("T")[0];
+      const today = localToday();
       if (subTab === "comments") {
         const rows = commentedTasks.flatMap((t) =>
           [...t.comments]

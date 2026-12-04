@@ -82,7 +82,9 @@ export default function SettingsView({
   };
 
   const handleResetClick = () => {
-    onResetWorkspace();
+    if (window.confirm("Reload everything from the database? This only clears this device's saved copy — nothing is deleted for anyone, and unsynced edits on this device may be lost.")) {
+      onResetWorkspace();
+    }
   };
 
   return (
@@ -269,10 +271,10 @@ export default function SettingsView({
               <div className="bg-slate-50 dark:bg-[#0F1115]/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-2">
                 <div className="flex items-center space-x-1.5 text-[10px] text-amber-500 uppercase font-bold">
                   <Sliders className="w-3.5 h-3.5" />
-                  <span>State Baseline Recovery</span>
+                  <span>Fix sync problems</span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Reset the local storage database cache completely to sync all records with the baseline 28 tasks.
+                  If this device shows old or missing data, clear its saved copy and load everything fresh from the database. Nothing is deleted for anyone.
                 </p>
                 
                 <button
@@ -281,7 +283,7 @@ export default function SettingsView({
                   className="w-full py-2 bg-slate-800 hover:bg-red-950/40 text-slate-700 dark:text-slate-300 hover:text-red-400 border border-slate-300 dark:border-slate-700 hover:border-red-900/50 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Restore Spreadsheet Baseline</span>
+                  <span>Reload from the database</span>
                 </button>
               </div>
 

@@ -95,17 +95,14 @@ export default function TimelineView({ project, onOpenTaskModal, onUpdateProject
 
   const rightPanelRef = useRef<HTMLDivElement>(null);
 
-  // Auto-align timeline when project loads
+  // Open on the current month (it used to open on the space's oldest task, months back).
+  const goToToday = () => {
+    const now = new Date();
+    setCurrentYear(now.getFullYear());
+    setCurrentMonth(now.getMonth());
+  };
   useEffect(() => {
-    const tasksWithDates = project.tasks.filter((t) => t.startDate);
-    if (tasksWithDates.length > 0) {
-      const dates = tasksWithDates.map((t) => new Date(t.startDate).getTime());
-      const minDate = new Date(Math.min(...dates));
-      if (!isNaN(minDate.getTime())) {
-        setCurrentYear(minDate.getFullYear());
-        setCurrentMonth(minDate.getMonth());
-      }
-    }
+    goToToday();
   }, [project.id]);
 
   const getDaysInMonth = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
@@ -315,7 +312,7 @@ export default function TimelineView({ project, onOpenTaskModal, onUpdateProject
     const groups: Record<string, { label: string; color: string; tasks: Task[] }> = {};
     if (groupBy === "none") {
       groups["all"] = {
-        label: "Market Research Schedule",
+        label: "All tasks",
         color: "#6366f1",
         tasks: filteredTasks,
       };
@@ -479,23 +476,12 @@ export default function TimelineView({ project, onOpenTaskModal, onUpdateProject
   const HEADER_HEIGHT = 44;
   const gridWidth = columnsData.headers.length * columnsData.columnWidth;
 
+  // Column holding today, or -1 when today isn't in the range on screen (no fake "Today" line).
   const todayIndex = useMemo(() => {
     const todayStr = localToday();
-    if (zoomMode === "day") {
-      const idx = columnsData.keys.indexOf(todayStr);
-      return idx !== -1 ? idx : Math.floor(columnsData.keys.length / 2);
-    }
-    const todayTime = new Date().getTime();
-    const headers = columnsData.headers as any[];
-    for (let i = 0; i < headers.length; i++) {
-      const h = headers[i];
-      if (h.startStr && h.endStr) {
-        const startT = new Date(h.startStr).getTime();
-        const endT = new Date(h.endStr).getTime();
-        if (todayTime >= startT && todayTime <= endT) return i;
-      }
-    }
-    return Math.floor(columnsData.keys.length / 2);
+    if (zoomMode === "day") return columnsData.keys.indexOf(todayStr);
+    const headers = columnsData.headers as { startStr?: string; endStr?: string }[];
+    return headers.findIndex((h) => !!h.startStr && !!h.endStr && todayStr >= h.startStr && todayStr <= h.endStr);
   }, [columnsData, zoomMode]);
 
   // Dependency connection rendering
@@ -603,15 +589,6 @@ export default function TimelineView({ project, onOpenTaskModal, onUpdateProject
             <h2 className={`text-sm font-black uppercase tracking-wider ${"text-slate-900 dark:text-white"}`}>
               Timeline Scheduler
             </h2>
-            <span
-              className={`hidden md:inline text-[9px] px-2 py-0.5 rounded font-black font-mono border ${
-                isLight
-                  ? "bg-indigo-50 border-indigo-200 text-indigo-700"
-                  : "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-              }`}
-            >
-              CLICKUP v4 PRO
-            </span>
           </div>
 
           <div className={`hidden md:block h-4 w-px ${"bg-slate-200 dark:bg-slate-800"}`} />
@@ -848,8 +825,7 @@ export default function TimelineView({ project, onOpenTaskModal, onUpdateProject
               }}
               className="text-indigo-600 hover:text-indigo-800 font-black flex items-center space-x-0.5 cursor-pointer ml-1"
             >
-              <RefreshCw className="w-3 h-3 animate-spin" />
-              <span>Clear locks</span>
+              <span>Clear filters</span>
             </button>
           )}
         </div>
@@ -876,6 +852,15 @@ export default function TimelineView({ project, onOpenTaskModal, onUpdateProject
             }`}
           >
             ▶
+          </button>
+          <button
+            id="gantt-today-btn"
+            onClick={goToToday}
+            className={`px-2 py-0.5 border rounded text-[10px] font-bold cursor-pointer ${
+              "bg-white dark:bg-[#14171C] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            Today
           </button>
         </div>
       </div>

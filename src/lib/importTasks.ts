@@ -41,7 +41,7 @@ export function normalizeTask(raw: unknown, project: Project, index: number, sta
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, any>;
   if (typeof r.title !== "string" || !r.title.trim()) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
   const id = typeof r.id === "string" && r.id.trim() ? r.id.trim() : `task-imp-${stamp}-${index}`;
   const colIds = project.columns.map((c) => c.id);
   const startDate = isDate(r.startDate) ? r.startDate : isDate(r.dueDate) ? r.dueDate : today;
