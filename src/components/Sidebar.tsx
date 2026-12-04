@@ -124,16 +124,17 @@ export default function Sidebar({
   };
 
   const viewItems: { id: AppView; label: string; icon: any; badge?: string }[] = [
-    { id: "dashboard", label: "0. Dashboard", icon: LayoutDashboard },
-    { id: "list", label: "1. List View", icon: ListTodo },
-    { id: "board", label: "2. Board View", icon: Kanban },
-    { id: "calendar", label: "3. Calendar Grid", icon: CalendarDays },
-    { id: "team", label: "4. Team View", icon: Users },
-    { id: "gantt", label: "5. Gantt Chart", icon: Calendar },
-    { id: "modules", label: "6. Modules & Goals", icon: Boxes },
-    { id: "ideas", label: "7. Ideas & Priorities", icon: Lightbulb },
-    { id: "activity", label: "8. Activity Log", icon: Clock },
-    { id: "settings", label: "9. Settings View", icon: Settings },
+    // Same names and order as the tab bar.
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "activity", label: "Daily Logs", icon: Clock },
+    { id: "board", label: "Board View", icon: Kanban },
+    { id: "list", label: "Spreadsheet", icon: ListTodo },
+    { id: "calendar", label: "Calendar Grid", icon: CalendarDays },
+    { id: "gantt", label: "Gantt Chart", icon: Calendar },
+    { id: "modules", label: "Modules & Goals", icon: Boxes },
+    { id: "team", label: "Team View", icon: Users },
+    { id: "ideas", label: "Ideas & Priorities", icon: Lightbulb },
+    { id: "settings", label: "Settings", icon: Settings },
   ];
 
   const handleCreate = (e: React.FormEvent) => {
@@ -152,17 +153,20 @@ export default function Sidebar({
       className="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#17191E] text-slate-700 dark:text-slate-300 flex flex-col h-full select-none"
     >
       {/* Workspace Header */}
-      <div id="sidebar-header" className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-3">
+      <div id="sidebar-header" className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center space-x-3 shrink-0">
         <img
           src="/icon.svg"
           alt="Operation Malcolm logo"
           className="w-8 h-8 rounded-lg shadow-md shrink-0"
         />
-        <div>
-          <h1 className="font-semibold text-slate-900 dark:text-white tracking-wide text-sm line-clamp-1" title="Operation Malcolm Visualizer Kit">Operation Malcolm Visualizer Kit</h1>
+        <div className="min-w-0">
+          <h1 className="font-semibold text-slate-900 dark:text-white tracking-wide text-sm truncate" title="Operation Malcolm Visualizer Kit">Operation Malcolm</h1>
+          <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">Visualizer Kit</p>
         </div>
       </div>
 
+      {/* Views and Spaces scroll together, so the spaces list is never squeezed into a tiny box */}
+      <div id="sidebar-scroll" className="flex-1 min-h-0 overflow-y-auto sidebar-scroll">
       {/* Primary Views Section */}
       <div id="sidebar-views" className="p-3 border-b border-slate-200 dark:border-slate-800">
         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-3 mb-2 block">
@@ -177,10 +181,11 @@ export default function Sidebar({
                 key={view.id}
                 id={`sidebar-view-btn-${view.id}`}
                 onClick={() => onSelectView(view.id as AppView)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                aria-current={isActive ? "page" : undefined}
+                className={`w-full flex items-center justify-between px-3 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                   isActive
-                    ? "bg-indigo-600/15 text-indigo-400 border border-indigo-500/20"
-                    : "text-slate-500 dark:text-slate-400 hover:bg-slate-800/60 hover:text-slate-800 dark:text-slate-200 border border-transparent"
+                    ? "bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+                    : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent"
                 }`}
               >
                 <div className="flex items-center space-x-3">
@@ -199,7 +204,7 @@ export default function Sidebar({
       </div>
 
       {/* Projects Section */}
-      <div id="sidebar-projects-container" className="flex-1 overflow-y-auto p-3">
+      <div id="sidebar-projects-container" className="p-3">
         <div className="flex items-center justify-between px-3 mb-2">
           <button
             id="projects-toggle-expand"
@@ -526,16 +531,18 @@ export default function Sidebar({
         )}
       </div>
 
+      </div>
+
       {/* Selected Workspace details */}
       {activeProject && (
-        <div id="sidebar-footer-details" className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0F1115]/50 text-xs">
+        <div id="sidebar-footer-details" className="shrink-0 p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0F1115]/50 text-xs">
           <div className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold mb-1">Active Space</div>
           <div className="font-medium text-slate-800 dark:text-slate-200 truncate" id="active-space-footer-name">
             {activeProject.name}
           </div>
-          <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
-            {activeProject.description || "No description provided."}
-          </p>
+          {activeProject.description?.trim() && (
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">{activeProject.description}</p>
+          )}
         </div>
       )}
     </aside>
