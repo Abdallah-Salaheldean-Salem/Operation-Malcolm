@@ -71,6 +71,7 @@ export interface Task {
   timers?: Record<string, string>; // running timers: member name key → ISO start time
   completedAt?: string;    // YYYY-MM-DD the task was finished (set when it enters a done column)
   baseline?: TaskBaseline; // frozen planned dates for baseline-vs-actual on the Gantt
+  matrixZone?: string;     // Ideas & Priorities: zone the task was moved to by hand (unset = automatic)
 }
 
 export interface TaskBaseline {

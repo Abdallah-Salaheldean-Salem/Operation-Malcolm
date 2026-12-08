@@ -1752,6 +1752,7 @@ export default function App() {
             <IdeasView
               project={activeProject}
               onUpdateProject={handleUpdateProject}
+              onOpenTaskModal={(task) => handleOpenTaskModal(task)}
             />
           )}
 
