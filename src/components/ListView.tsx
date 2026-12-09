@@ -332,14 +332,14 @@ export default function ListView({
               {/* Group Tasks Table (Spreadsheet style) */}
               {isExpanded && (
                 <div className="md:hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#14171C] overflow-hidden divide-y divide-slate-100 dark:divide-slate-800/70">
-                  {colTasks.map((task) => {
+                  {colTasks.map((task, rowIdx) => {
                     const sub = task.subtasks || [];
                     const subDone = sub.filter((x) => x.completed).length;
                     const comments = (task.comments || []).length;
                     const assigned = task.assignee && task.assignee !== "Unassigned";
                     return (
                       <button
-                        key={task.id}
+                        key={`${task.id}:${rowIdx}`}
                         type="button"
                         data-testid="task-card"
                         onClick={() => onOpenTaskModal(task)}
@@ -414,9 +414,9 @@ export default function ListView({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-[13px]">
-                      {colTasks.map(task => (
+                      {colTasks.map((task, rowIdx) => (
                         <tr 
-                          key={task.id} 
+                          key={`${task.id}:${rowIdx}`}
                           className="group hover:bg-slate-50 dark:hover:bg-[#1C1F26]/30 transition-colors"
                         >
                           <td className="py-1.5 px-3 border-r border-slate-200 dark:border-slate-800 border-l-4 relative cursor-pointer" style={{ borderLeftColor: col.color }} onClick={() => onOpenTaskModal(task)}>

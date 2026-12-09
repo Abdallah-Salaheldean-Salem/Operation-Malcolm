@@ -123,11 +123,11 @@ export default function CommentsView({ project, tasks, onOpenTask }: CommentsVie
         </div>
       ) : (
         <div className="space-y-3">
-          {threads.map(({ task, comments, total }) => {
+          {threads.map(({ task, comments, total }, rowIdx) => {
             const col = columnOf(task.status);
             return (
               <div
-                key={task.id}
+                key={`${task.id}:${rowIdx}`}
                 data-testid="comment-thread"
                 className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#14171C] overflow-hidden"
                 style={{ borderLeft: `4px solid ${col?.color || "#64748b"}` }}

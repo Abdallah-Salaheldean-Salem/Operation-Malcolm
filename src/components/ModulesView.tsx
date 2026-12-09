@@ -725,8 +725,8 @@ export default function ModulesView({ project, onUpdateProject, onOpenTaskModal 
                   {drillTasks.length === 0 ? (
                     <div className="p-6 text-center text-xs text-slate-400">No tasks here yet.</div>
                   ) : (
-                    drillTasks.map((t) => (
-                      <div key={t.id} className="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 dark:hover:bg-[#1C1F26]/40 text-xs">
+                    drillTasks.map((t, rowIdx) => (
+                      <div key={`${t.id}:${rowIdx}`} className="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 dark:hover:bg-[#1C1F26]/40 text-xs">
                         <button onClick={() => onOpenTaskModal(t)} className="flex-1 min-w-0 text-left truncate text-slate-700 dark:text-slate-300 hover:text-indigo-500 font-medium cursor-pointer">
                           {t.title}
                         </button>

@@ -809,9 +809,9 @@ export default function KanbanBoard({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {filteredTasks
                   .filter((t) => getStatusGroup(t.status) === "Blocked")
-                  .map((task) => (
+                  .map((task, rowIdx) => (
                     <div
-                      key={task.id}
+                      key={`${task.id}:${rowIdx}`}
                       onClick={() => onOpenTaskModal(task)}
                       className="group bg-white dark:bg-[#14171C] border border-rose-500/20 hover:border-rose-500/40 rounded-lg p-3 flex flex-col justify-between cursor-pointer hover:bg-rose-500/5 transition-all text-left"
                     >
@@ -902,14 +902,14 @@ export default function KanbanBoard({
 
               return (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                  {displayTasks.map((task) => {
+                  {displayTasks.map((task, rowIdx) => {
                     const statusGrp = getStatusGroup(task.status);
                     const subtasksCompleted = task.subtasks?.filter((s) => s.completed).length || 0;
                     const totalSubtasks = task.subtasks?.length || 0;
 
                     return (
                       <div
-                        key={task.id}
+                        key={`${task.id}:${rowIdx}`}
                         id={`drilldown-task-${task.id}`}
                         onClick={() => onOpenTaskModal(task)}
                         className="bg-slate-50 dark:bg-[#1C1F26] rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 hover:border-slate-300 dark:border-slate-700 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between text-left"
@@ -1188,14 +1188,14 @@ export default function KanbanBoard({
                       Drag tasks here
                     </div>
                   ) : (
-                    colTasks.map((task) => {
+                    colTasks.map((task, rowIdx) => {
                       const priorityConfig = PRIORITIES.find((p) => p.value === task.priority);
                       const subtasksCompleted = task.subtasks?.filter((s) => s.completed).length || 0;
                       const totalSubtasks = task.subtasks?.length || 0;
 
                       return (
                         <div
-                          key={task.id}
+                          key={`${task.id}:${rowIdx}`}
                           id={`task-card-${task.id}`}
                           draggable
                           onDragStart={(e) => handleDragStart(e, task.id)}

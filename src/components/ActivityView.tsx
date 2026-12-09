@@ -588,8 +588,8 @@ export default function ActivityView({ project, onUpdateProject, checklistTempla
               className="w-full bg-slate-50 dark:bg-[#0B0D11] border border-slate-200 dark:border-[#1E222B] text-slate-800 dark:text-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-indigo-500 transition-colors"
             >
               <option value="" className="bg-white dark:bg-[#14171C] text-slate-800 dark:text-slate-350">-- Or type custom task description below --</option>
-              {project.tasks.map((task) => (
-                <option key={task.id} value={task.id} className="bg-white dark:bg-[#14171C] text-slate-800 dark:text-slate-300">
+              {project.tasks.map((task, rowIdx) => (
+                <option key={`${task.id}:${rowIdx}`} value={task.id} className="bg-white dark:bg-[#14171C] text-slate-800 dark:text-slate-300">
                   [{task.id}] {task.title} ({task.assignee})
                 </option>
               ))}
@@ -1061,12 +1061,12 @@ export default function ActivityView({ project, onUpdateProject, checklistTempla
                 </span>
               </div>
               <div className="space-y-2">
-                {scheduledTasks.map((task) => {
+                {scheduledTasks.map((task, rowIdx) => {
                   const col = project.columns.find((c) => c.id === task.status);
                   const done = /\b(done|complete|completed|shipped|closed)\b/i.test(col?.title || "");
                   return (
                     <div
-                      key={task.id}
+                      key={`${task.id}:${rowIdx}`}
                       data-testid="scheduled-task"
                       className="border border-dashed border-slate-300 dark:border-[#2A303B] rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       style={{ borderLeft: `4px solid ${col?.color || "#64748b"}` }}

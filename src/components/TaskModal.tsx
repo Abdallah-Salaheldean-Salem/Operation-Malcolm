@@ -1079,8 +1079,8 @@ export default function TaskModal({
                   <option value="">Link a Predecessor Task...</option>
                   {allTasks
                     .filter((t) => (!task || t.id !== task.id) && !dependencies.includes(t.id))
-                    .map((t) => (
-                      <option key={t.id} value={t.id}>
+                    .map((t, rowIdx) => (
+                      <option key={`${t.id}:${rowIdx}`} value={t.id}>
                         {t.title} ({t.startDate || "No Start"})
                       </option>
                     ))}

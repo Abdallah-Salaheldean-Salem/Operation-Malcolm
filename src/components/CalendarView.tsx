@@ -419,8 +419,8 @@ export default function CalendarView({
                       {date.getDate()}
                     </span>
                     <span className="flex items-center gap-0.5 h-1.5">
-                      {dayTasks.slice(0, 3).map((t) => (
-                        <span key={t.id} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: getStatusBorderColor(t.status) }} />
+                      {dayTasks.slice(0, 3).map((t, rowIdx) => (
+                        <span key={`${t.id}:${rowIdx}`} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: getStatusBorderColor(t.status) }} />
                       ))}
                       {dayTasks.length > 3 && <span className="text-[8px] leading-none font-bold text-slate-400">+</span>}
                     </span>
@@ -446,9 +446,9 @@ export default function CalendarView({
                   {agenda.length === 0 && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Nothing due this day.</p>
                   )}
-                  {agenda.map((task) => (
+                  {agenda.map((task, rowIdx) => (
                     <button
-                      key={task.id}
+                      key={`${task.id}:${rowIdx}`}
                       type="button"
                       data-testid="cal-agenda-item"
                       onClick={() => onOpenTaskModal(task)}
@@ -560,9 +560,9 @@ export default function CalendarView({
 
                   {/* Tasks (capped for a uniform grid; overflow opens the day peek) */}
                   <div className="flex-1 px-1.5 pb-1.5 space-y-1 overflow-hidden">
-                    {visibleTasks.map((task) => (
+                    {visibleTasks.map((task, rowIdx) => (
                       <div
-                        key={task.id}
+                        key={`${task.id}:${rowIdx}`}
                         draggable
                         onDragStart={(e) => handleDragStart(e, task.id)}
                         onClick={(e) => {
@@ -644,9 +644,9 @@ export default function CalendarView({
                 </p>
               </div>
             ) : (
-              unscheduledTasks.map((task) => (
+              unscheduledTasks.map((task, rowIdx) => (
                 <div
-                  key={task.id}
+                  key={`${task.id}:${rowIdx}`}
                   draggable
                   onDragStart={(e) => handleDragStart(e, task.id)}
                   onClick={() => onOpenTaskModal(task)}
@@ -738,9 +738,9 @@ export default function CalendarView({
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
-              {dayDetailTasks.map((task) => (
+              {dayDetailTasks.map((task, rowIdx) => (
                 <button
-                  key={task.id}
+                  key={`${task.id}:${rowIdx}`}
                   onClick={() => {
                     setDayDetail(null);
                     onOpenTaskModal(task);
